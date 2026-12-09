@@ -79,6 +79,20 @@
   </div>
 </section>
 
+<!-- Вопросы и ответы: те же тексты уходят в микроразметку FAQPage (SitePages) -->
+<section class="section" th:if="${!page.faq.isEmpty()}">
+  <div class="wrap">
+    <div class="section-label">Вопросы</div>
+    <h2>Частые вопросы</h2>
+    <div class="faq">
+      <div class="faq-item" th:each="q : ${page.faq}">
+        <h3 th:text="${q.question}">Вопрос</h3>
+        <p th:text="${q.answer}">Ответ</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section th:replace="~{fragments/public :: cta('Соберите брони в один календарь', 'Регистрация — минута. Бесплатно.')}"></section>
 
 </main>

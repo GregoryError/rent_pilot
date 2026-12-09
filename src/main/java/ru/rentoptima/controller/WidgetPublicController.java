@@ -22,6 +22,7 @@ import ru.rentoptima.repository.UnitTypeRepository;
 import ru.rentoptima.security.AuthContext;
 import ru.rentoptima.seo.StructuredData;
 import ru.rentoptima.seo.SeoFilter;
+import ru.rentoptima.seo.SitePageModel;
 import ru.rentoptima.seo.SiteSettings;
 import ru.rentoptima.service.WidgetBookingService;
 import ru.rentoptima.service.WidgetCardService;
@@ -111,7 +112,9 @@ public class WidgetPublicController {
         model.addAttribute("pageUrl", site.canonical(request, "/b/" + w.getSlug()));
         model.addAttribute("indexed", !embed && Boolean.TRUE.equals(w.getSearchIndexed()));
         model.addAttribute("pageTitle", pageTitle(w));
-        model.addAttribute("shareImage", configs.shareImage(w, baseUrl));
+        String shareImage = configs.shareImage(w, baseUrl);
+        // Без фотографий — общая картинка: ссылка в мессенджере не остаётся без превью
+        model.addAttribute("shareImage", shareImage != null ? shareImage : baseUrl + SitePageModel.DEFAULT_OG_IMAGE);
         model.addAttribute("shareDescription", shareDescription(w));
         // Текст для поисковика и для тех, у кого не загрузился скрипт: то же, что показывает
         // виджет, но в самом HTML. Блоки, скрытые хозяином в конструкторе, не выводятся.

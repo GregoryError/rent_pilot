@@ -7,7 +7,10 @@
     <meta name="description" th:content="${shareDescription}">
     <meta name="theme-color" th:content="${themeColor}">
     <link rel="canonical" th:href="${pageUrl}">
-    <meta name="robots" content="noindex, nofollow" th:unless="${indexed}">
+    <th:block th:if="${site.production}">
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" th:if="${indexed}">
+        <meta name="robots" content="noindex, nofollow" th:unless="${indexed}">
+    </th:block>
     <th:block th:unless="${embed}">
         <link rel="icon" href="/favicon.ico" sizes="48x48">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">

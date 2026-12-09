@@ -6,6 +6,9 @@ import org.springframework.ui.Model;
 import ru.rentoptima.onboarding.PlatformGuides;
 import ru.rentoptima.seo.SitePageModel;
 import ru.rentoptima.seo.SitePages;
+import ru.rentoptima.seo.StructuredData;
+
+import java.time.LocalDate;
 
 /**
  * Страница {@code /instrukcii/<slug>} — инструкция по площадке или статья. Один шаблон на оба
@@ -59,7 +62,22 @@ public class GuidePageView {
         model.addAttribute("toc", body.toc());
         model.addAttribute("notice", notice);
         model.addAttribute("preview", notice != null);
-        return pageModel.fill(page, ogImage(g, body), model, request);
+        String view = pageModel.fill(page, ogImage(g, body), model, request);
+
+        // Статья: OpenGraph article и Article-разметка — даты, раздел, автор-организация
+        String base = (String) model.getAttribute("baseUrl");
+        String canonical = (String) model.getAttribute("canonical");
+        String image = (String) model.getAttribute("ogImage");
+        LocalDate published = g.publishedAt() == null ? null : g.publishedAt().toLocalDate();
+        LocalDate modified = g.updatedAt() == null ? null : g.updatedAt().toLocalDate();
+        String section = g.isPlatform() ? "Инструкции по площадкам" : "Статьи";
+        model.addAttribute("ogType", "article");
+        model.addAttribute("articleSection", section);
+        model.addAttribute("publishedAt", published == null ? null : published.toString());
+        model.addAttribute("modifiedAt", modified == null ? null : modified.toString());
+        pageModel.appendJsonLd(model, StructuredData.article(base, canonical, g.title(), g.description(), image,
+                published, modified, section));
+        return view;
     }
 
     /** Превью для соцсетей: обложка, иначе первое изображение текста, иначе общее. */

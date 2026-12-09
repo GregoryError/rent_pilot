@@ -9,6 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
+import ru.rentoptima.legal.LegalDocuments;
 import ru.rentoptima.repository.BookingWidgetRepository;
 
 import java.nio.charset.StandardCharsets;
@@ -31,7 +32,7 @@ public class SeoController {
             "/api/", "/q/", "/f/", "/b/*/embed", "/widget/", "/feedback", "/ical/", "/housekeeper/",
             "/login", "/register", "/logout", "/welcome", "/error", "/forgot", "/reset", "/account/",
             "/dashboard", "/calendar", "/bookings/", "/settings", "/pricing", "/expenses",
-            "/staff", "/chat", "/import", "/admin/");
+            "/staff", "/chat", "/import", "/admin/", "/onboarding/", "/feedback-admin/", "/verify-email");
 
     private static final MediaType TEXT = new MediaType("text", "plain", StandardCharsets.UTF_8);
     private static final MediaType XML = new MediaType("application", "xml", StandardCharsets.UTF_8);
@@ -39,6 +40,7 @@ public class SeoController {
     private final SiteSettings site;
     private final BookingWidgetRepository widgetRepo;
     private final ru.rentoptima.guide.GuideRepository guides;
+    private final LegalDocuments legal;
 
     @GetMapping("/robots.txt")
     public ResponseEntity<String> robots() {
@@ -73,6 +75,14 @@ public class SeoController {
             }
             for (BookingWidgetRepository.SitemapEntry w : widgetRepo.findForSitemap()) {
                 url(sb, "/b/" + w.getSlug(), w.getUpdatedAt().toLocalDate().toString());
+            }
+            // Правовые документы: текущие редакции открыты поиску и связаны из подвала
+            for (String slug : List.of(LegalDocuments.PRIVACY, LegalDocuments.TERMS, LegalDocuments.COOKIES)) {
+                legal.current(slug).ifPresent(doc -> {
+                    java.time.LocalDate lastmod = doc.effectiveDate() != null ? doc.effectiveDate()
+                            : doc.createdAt() != null ? doc.createdAt().toLocalDate() : java.time.LocalDate.now();
+                    url(sb, doc.path(), lastmod.toString());
+                });
             }
         }
         sb.append("</urlset>\n");

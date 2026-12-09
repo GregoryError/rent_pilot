@@ -40,12 +40,14 @@ class SeoFilterTest {
     @DisplayName("prod: открыты главная, правовые, /b/<slug> и файлы; всё остальное закрыто")
     void productionOpensOnlyPublicPages() throws Exception {
         for (String path : new String[]{"/", "/b/loft", "/legal/privacy", "/css/core.css", "/w.js",
-                "/media/widget/a-960.webp", "/robots.txt", "/sitemap.xml", "/favicon.ico"}) {
+                "/media/widget/a-960.webp", "/robots.txt", "/sitemap.xml", "/favicon.ico",
+                "/book/secret", "/widget/secret"}) {
             assertThat(get("prod", path).getHeader(SeoFilter.HEADER)).as(path).isNull();
         }
         for (String path : new String[]{"/login", "/register", "/dashboard", "/calendar/grid", "/settings/widgets/1",
                 "/b/loft/embed", "/api/widget/loft/config", "/q/abc1234", "/f/abc1234", "/feedback/abc",
-                "/widget/secret", "/ical/secret.ics", "/housekeeper/abc", "/no-such-page"}) {
+                "/ical/secret.ics", "/housekeeper/abc", "/onboarding/step", "/feedback-admin",
+                "/verify-email", "/no-such-page"}) {
             assertThat(get("prod", path).getHeader(SeoFilter.HEADER)).as(path).isEqualTo("noindex, nofollow");
         }
     }
@@ -75,7 +77,8 @@ class SeoFilterTest {
 
         assertThat(robots).contains("Disallow: /api/\n", "Disallow: /q/\n", "Disallow: /f/\n",
                 "Disallow: /b/*/embed\n", "Disallow: /widget/\n", "Disallow: /feedback\n", "Disallow: /ical/\n",
-                "Disallow: /login\n", "Disallow: /register\n", "Disallow: /settings\n");
+                "Disallow: /login\n", "Disallow: /register\n", "Disallow: /settings\n",
+                "Disallow: /onboarding/\n", "Disallow: /feedback-admin/\n", "Disallow: /verify-email\n");
         assertThat(robots).doesNotContain("Disallow: /\n", "Disallow: /b/\n", "Disallow: /media", "Disallow: /legal");
         assertThat(robots).contains("Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term"
                 + "&promo&checkin&checkout&guests&adults&children&pets&lang&yclid&gclid\n");

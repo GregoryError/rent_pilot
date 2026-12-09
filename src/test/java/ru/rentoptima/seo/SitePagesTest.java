@@ -63,6 +63,19 @@ class SitePagesTest {
         assertThat(SitePages.find(SitePages.HOME).orElseThrow().faq()).hasSizeBetween(5, 6);
         assertThat(SitePages.find(SitePages.WIDGET).orElseThrow().faq()).isNotEmpty();
         assertThat(SitePages.find(SitePages.SYNC).orElseThrow().faq()).isNotEmpty();
+        assertThat(SitePages.find(SitePages.CALENDAR).orElseThrow().faq()).hasSize(5);
+        assertThat(SitePages.find(SitePages.WIDGET_TILDA).orElseThrow().faq()).hasSize(5);
+    }
+
+    @Test
+    @DisplayName("в <head> открытых страниц — крупные превью, у статей — OpenGraph article")
+    void headAllowsLargePreviewAndArticleType() throws Exception {
+        String publicHead = Files.readString(Path.of("src/main/resources/templates/fragments/public.html"),
+                StandardCharsets.UTF_8);
+        assertThat(publicHead).contains("max-image-preview:large", "${ogType}");
+        String site = Files.readString(Path.of("src/main/resources/templates/fragments/site.html"),
+                StandardCharsets.UTF_8);
+        assertThat(site).contains("article:published_time", "article:modified_time", "og:type");
     }
 
     @Test
