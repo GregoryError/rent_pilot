@@ -30,6 +30,7 @@ public class SecurityConfig {
 
     private final AppUserDetailsService userDetailsService;
     private final ServiceLock serviceLock;
+    private final NotFoundAwareAuthenticationEntryPoint notFoundAwareEntryPoint;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -119,6 +120,9 @@ public class SecurityConfig {
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
+                // Несуществующий адрес — 404, а не редирект на вход: поисковик должен
+                // видеть удалённую страницу, а не «мягкую 404» через /login.
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(notFoundAwareEntryPoint))
                 // /admin/** для всех, кроме ADMIN, — 404 (и анониму: без редиректа на вход)
                 .addFilterBefore(new AdminGateFilter(), AuthorizationFilter.class)
                 // «Сервис открыт» выключен: сессии хозяев гаснут на первом запросе (ServiceLock)

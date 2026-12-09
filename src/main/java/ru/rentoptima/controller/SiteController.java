@@ -15,6 +15,7 @@ import ru.rentoptima.seo.SitePageModel;
 import ru.rentoptima.seo.SitePages;
 
 import java.security.Principal;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -62,9 +63,21 @@ public class SiteController {
     public String guide(@PathVariable String slug, Model model, HttpServletRequest request) {
         GuideRepository.Guide g = guides.bySlug(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute("related", related(g));
         if (g.published()) return guideView.render(g, null, model, request);
         if (!request.isUserInRole("ADMIN")) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         return guideView.render(editor.withDraft(g), DRAFT_NOTICE, model, request);
+    }
+
+    /** До трёх других опубликованных материалов: сначала того же вида, потом остальные. */
+    private List<GuideRepository.Guide> related(GuideRepository.Guide current) {
+        return guides.published().stream()
+                .filter(GuideRepository.Guide::indexable)
+                .filter(g -> g.id() != current.id())
+                .sorted(Comparator.comparing((GuideRepository.Guide g) -> !g.kind().equals(current.kind()))
+                        .thenComparingInt(GuideRepository.Guide::sortOrder))
+                .limit(3)
+                .toList();
     }
 
     private String render(String path, Model model, HttpServletRequest request) {

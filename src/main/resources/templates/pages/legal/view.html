@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${doc.title} + ' — OptiRent'">Документ — OptiRent</title>
     <meta name="theme-color" content="#f6f5f2">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1"
+          th:if="${!noindex and site.production}">
     <meta name="robots" content="noindex, nofollow" th:if="${noindex}">
-    <th:block th:replace="~{fragments/site :: social(${doc.title} + ' — OptiRent', ${description}, ${canonical}, null)}"></th:block>
+    <th:block th:replace="~{fragments/site :: social(${doc.title} + ' — OptiRent', ${description}, ${canonical}, ${ogImage}, 'website')}"></th:block>
     <th:block th:replace="~{fragments/site :: icons}"></th:block>
     <link rel="stylesheet" th:href="@{/css/core.css}">
     <link rel="stylesheet" th:href="@{/css/legal.css}">
@@ -43,7 +45,7 @@
         <ul>
             <li th:each="row : ${history}">
                 <span th:if="${row.shown}" th:text="${row.label}" aria-current="page">Редакция 1</span>
-                <a th:unless="${row.shown}" th:href="${row.path}" th:text="${row.label}">Редакция 1</a>
+                <a th:unless="${row.shown}" th:href="${row.path}" rel="nofollow" th:text="${row.label}">Редакция 1</a>
             </li>
         </ul>
     </section>

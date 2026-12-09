@@ -46,10 +46,22 @@ public class SitePageModel {
         if (!page.faq().isEmpty()) jsonLd.add(StructuredData.faqPage(page.faq()));
 
         model.addAttribute("page", page);
+        model.addAttribute("baseUrl", base);
+        model.addAttribute("ogType", "website");
         model.addAttribute("canonical", base + (home ? "/" : path));
         model.addAttribute("ogImage", base + (ogImage == null ? DEFAULT_OG_IMAGE : ogImage));
         model.addAttribute("jsonLd", jsonLd);
         model.addAttribute("crumbs", home ? null : SitePages.crumbs(page));
         return "pages/site/" + page.template();
+    }
+
+    /** Добавляет готовую JSON-LD-строку к разметке, собранной {@link #fill}. */
+    public void appendJsonLd(Model model, String jsonLd) {
+        Object value = model.getAttribute("jsonLd");
+        if (value instanceof List<?> list) {
+            @SuppressWarnings("unchecked")
+            List<String> items = (List<String>) list;
+            items.add(jsonLd);
+        }
     }
 }

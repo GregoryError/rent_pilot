@@ -150,6 +150,46 @@ class GuidePublicIntegrationTest {
     }
 
     @Test
+    @DisplayName("техническое SEO: русский Content-Language, 404 вместо логина, кэш статики")
+    void technicalSeoHeaders() throws Exception {
+        MockHttpServletResponse home = open("/");
+        assertThat(home.getHeader("Content-Language")).startsWith("ru");
+
+        mvc.perform(get("/net-takoy-stranicy")).andExpect(status().isNotFound());
+
+        MockHttpServletResponse css = open("/css/site.css");
+        assertThat(css.getStatus()).isEqualTo(200);
+        assertThat(css.getHeader("Cache-Control")).contains("max-age=31536000");
+
+        MockHttpServletResponse widgetJs = open("/w.js");
+        assertThat(widgetJs.getStatus()).isEqualTo(200);
+        assertThat(widgetJs.getHeader("Cache-Control")).contains("max-age=300");
+
+        Document calendar = html(open("/kalendar-bronirovaniya"));
+        assertThat(calendar.select("h2").eachText()).contains("Частые вопросы");
+        String faq = String.join("\n", calendar.select("script[type=application/ld+json]").stream()
+                .map(e -> e.data()).toList());
+        assertThat(faq).contains("\"FAQPage\"", "Чем календарь OptiRent отличается от календаря на площадке?");
+        assertThat(html(open("/modul-bronirovaniya/tilda")).select("h2").eachText())
+                .contains("Частые вопросы");
+
+        MockHttpServletResponse missingCss = open("/css/no-such-file.css");
+        assertThat(missingCss.getStatus()).isEqualTo(404);
+        assertThat(missingCss.getHeader("Cache-Control")).doesNotContain("max-age=31536000");
+    }
+
+    @Test
+    @DisplayName("robots и sitemap: закрытые разделы и текущие правовые документы")
+    void robotsAndSitemap() throws Exception {
+        String robots = open("/robots.txt").getContentAsString(StandardCharsets.UTF_8);
+        assertThat(robots).contains("Disallow: /onboarding/", "Disallow: /feedback-admin/",
+                "Sitemap: " + BASE + "/sitemap.xml");
+        String sitemap = sitemap();
+        assertThat(sitemap).contains("<loc>" + BASE + "/legal/privacy</loc>",
+                "<loc>" + BASE + "/legal/terms</loc>", "<loc>" + BASE + "/legal/cookies</loc>");
+    }
+
+    @Test
     @DisplayName("опубликованная статья: H1, описание, canonical, OG, крошки, оглавление, призыв; в sitemap и IndexNow")
     void publishedArticle() throws Exception {
         String slug = "dvoinaya-bron-" + tag;
@@ -166,13 +206,18 @@ class GuidePublicIntegrationTest {
         assertThat(doc.select("h1")).hasSize(1);
         assertThat(doc.select("h1").text()).isEqualTo("Как не получить двойную бронь");
         assertThat(doc.select("meta[name=description]").attr("content")).startsWith("Что делать хозяину");
-        assertThat(doc.select("meta[name=robots]")).isEmpty();
+        assertThat(doc.select("meta[name=robots]").attr("content")).contains("max-image-preview:large");
         assertThat(doc.select("link[rel=canonical]").attr("href")).isEqualTo(BASE + "/instrukcii/" + slug);
+        assertThat(doc.select("meta[property=og:type]").attr("content")).isEqualTo("article");
         assertThat(doc.select("meta[property=og:url]").attr("content")).isEqualTo(BASE + "/instrukcii/" + slug);
         // нет обложки — первое изображение текста
         assertThat(doc.select("meta[property=og:image]").attr("content")).isEqualTo(BASE + largest(image));
-        String ld = doc.select("script[type=application/ld+json]").html();
-        assertThat(ld).contains("\"BreadcrumbList\"", "\"Инструкции\"", BASE + "/instrukcii\"");
+        String ld = String.join("\n", doc.select("script[type=application/ld+json]").stream()
+                .map(e -> e.data()).toList());
+        assertThat(ld).contains("\"BreadcrumbList\"", "\"Article\"", "\"headline\"",
+                BASE + "/instrukcii\"");
+        assertThat(doc.select("meta[property=article:published_time]")).hasSize(1);
+        assertThat(doc.select("meta[property=article:modified_time]")).hasSize(1);
         assertThat(doc.select("nav.toc li")).hasSize(4);
         assertThat(doc.select("nav.toc a").first().attr("href")).startsWith("#");
         assertThat(doc.select("article.prose picture img").attr("alt")).isEqualTo("Календарь в кабинете площадки");
@@ -198,6 +243,21 @@ class GuidePublicIntegrationTest {
         assertThat(open("/instrukcii/" + slug).getStatus()).isEqualTo(404);
         assertThat(sitemap()).doesNotContain("/instrukcii/" + slug);
         verify(indexNow).submit("/instrukcii/" + slug);
+    }
+
+    @Test
+    @DisplayName("в статье — ссылки на другие опубликованные материалы")
+    void relatedGuides() throws Exception {
+        String first = "related-a-" + tag;
+        String second = "related-b-" + tag;
+        long firstId = article(first);
+        long secondId = article(second);
+        mvc.perform(publish(firstId, first, "Текст первой статьи")).andExpect(status().is3xxRedirection());
+        mvc.perform(publish(secondId, second, "Текст второй статьи")).andExpect(status().is3xxRedirection());
+
+        Document doc = html(open("/instrukcii/" + first));
+        assertThat(doc.select("a[href=/instrukcii/" + second + "]")).hasSize(1);
+        assertThat(doc.select("h2").eachText()).contains("Другие инструкции и статьи");
     }
 
     @Test

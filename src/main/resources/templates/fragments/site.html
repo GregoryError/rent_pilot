@@ -25,15 +25,20 @@
           th:content="${site.googleVerification}">
 </th:block>
 
-<th:block th:fragment="social(title, description, url, image)">
+<th:block th:fragment="social(title, description, url, image, ogType)">
     <meta name="description" th:content="${description}">
     <link rel="canonical" th:href="${url}">
-    <meta property="og:type" content="website">
+    <meta property="og:type" th:content="${ogType}">
     <meta property="og:site_name" content="OptiRent">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:title" th:content="${title}">
     <meta property="og:description" th:content="${description}">
     <meta property="og:url" th:content="${url}">
+    <th:block th:if="${ogType == 'article'}">
+        <meta property="article:published_time" th:if="${publishedAt != null}" th:content="${publishedAt}">
+        <meta property="article:modified_time" th:if="${modifiedAt != null}" th:content="${modifiedAt}">
+        <meta property="article:section" th:if="${articleSection != null}" th:content="${articleSection}">
+    </th:block>
     <meta property="og:image" th:if="${image != null}" th:content="${image}">
     <meta name="twitter:card" th:content="${image != null ? 'summary_large_image' : 'summary'}">
     <meta name="twitter:title" th:content="${title}">

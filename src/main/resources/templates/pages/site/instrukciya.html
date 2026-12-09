@@ -98,6 +98,21 @@
   </div>
 </section>
 
+<section class="section" th:if="${related != null and !related.isEmpty()}">
+  <div class="wrap">
+    <div class="section-label">Читайте также</div>
+    <h2>Другие инструкции и статьи</h2>
+    <ul class="cards">
+      <li th:each="r : ${related}">
+        <a class="card-link" th:href="${r.path()}">
+          <strong th:text="${r.title}">Инструкция</strong>
+          <span th:text="${r.description}">Описание</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
 <div class="wrap">
   <a class="more" th:href="@{/instrukcii}">← Все инструкции</a>
 </div>

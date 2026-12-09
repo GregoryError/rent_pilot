@@ -15,8 +15,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${page.title}">OptiRent</title>
-    <th:block th:replace="~{fragments/site :: social(${page.title}, ${page.description}, ${canonical}, ${ogImage})}"></th:block>
-    <!-- Черновик (SitePages: indexed = false) в поиск не идёт -->
+    <th:block th:replace="~{fragments/site :: social(${page.title}, ${page.description}, ${canonical}, ${ogImage}, ${ogType})}"></th:block>
+    <!-- Открытая страница: разрешаем крупные превью в поиске; черновик — noindex -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1"
+          th:if="${page.indexed and site.production}">
     <meta name="robots" content="noindex, follow" th:unless="${page.indexed}">
     <meta name="theme-color" content="#ffffff">
     <th:block th:replace="~{fragments/site :: verification}"></th:block>

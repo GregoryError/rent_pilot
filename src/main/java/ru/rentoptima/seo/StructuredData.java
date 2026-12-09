@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -81,6 +82,34 @@ public final class StructuredData {
         offer.put("priceCurrency", "RUB");
         o.put("offers", offer);
         o.put("publisher", Map.of("@id", baseUrl + "/#organization"));
+        return json(o);
+    }
+
+    /**
+     * Статья или инструкция: заголовок, описание, даты, раздел. Автор и издатель —
+     * организация OptiRent: персонального автора с публичным именем у статей нет.
+     */
+    public static String article(String baseUrl, String url, String headline, String description,
+                                 String image, LocalDate published, LocalDate modified, String section) {
+        Map<String, Object> o = node("Article");
+        o.put("headline", headline);
+        if (present(description)) o.put("description", description);
+        o.put("url", url);
+        o.put("mainEntityOfPage", Map.of("@type", "WebPage", "@id", url));
+        o.put("inLanguage", "ru");
+        if (present(image)) o.put("image", image);
+        if (published != null) o.put("datePublished", published.toString());
+        if (modified != null) o.put("dateModified", modified.toString());
+        if (present(section)) o.put("articleSection", section);
+
+        Map<String, Object> org = node("Organization");
+        org.remove("@context");
+        org.put("@id", baseUrl + "/#organization");
+        org.put("name", BRAND);
+        org.put("url", baseUrl + "/");
+        org.put("logo", baseUrl + "/icons/icon-512.png");
+        o.put("author", org);
+        o.put("publisher", org);
         return json(o);
     }
 

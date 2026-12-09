@@ -128,7 +128,7 @@ public class LegalController {
         model.addAttribute("canonical", site.canonical(request, doc.path()));
         model.addAttribute("description", doc.title() + " сервиса OptiRent — календаря бронирования"
                 + " и синхронизации площадок для посуточной аренды. Редакция " + doc.version()
-                + " от " + doc.effectiveText() + ".");
+                + " от " + doc.effectiveText());
         return "pages/legal/view";
     }
 

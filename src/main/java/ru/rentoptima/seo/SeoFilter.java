@@ -76,6 +76,9 @@ public class SeoFilter extends OncePerRequestFilter {
             if (path.startsWith(prefix)) return true;
         }
         if (path.equals("/") || SitePages.contains(path)) return true;
+        // Прежние адреса /book/<secret> и /widget/<secret> — 301 на /b/<slug>. noindex на
+        // редиректе не ставим: поисковик должен дойти до новой страницы.
+        if (path.startsWith("/book/") || path.startsWith("/widget/")) return true;
         // Документ — да; прежние редакции /legal/<slug>/vN и согласие гостя отдельного хозяина — нет
         if (path.startsWith("/legal/")) return path.indexOf('/', "/legal/".length()) < 0;
         // /b/<slug> — да (галочку хозяина проверяет WidgetPublicController), /b/<slug>/embed — нет

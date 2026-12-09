@@ -9,6 +9,7 @@ import ru.rentoptima.seo.StructuredData.Lodging;
 import ru.rentoptima.seo.StructuredData.Question;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -50,6 +51,25 @@ class StructuredDataTest {
         assertThat(app.path("offers").path("price").asText()).isEqualTo("0");
         assertThat(app.path("offers").path("priceCurrency").asText()).isEqualTo("RUB");
         assertThat(app.path("offers").has("@context")).isFalse();
+    }
+
+    @Test
+    @DisplayName("статья: автор и издатель — организация, даты и раздел")
+    void article() throws Exception {
+        JsonNode a = JSON.readTree(StructuredData.article(BASE, BASE + "/instrukcii/avito",
+                "Авито: синхронизация календаря", "Как подключить Авито по iCal.",
+                BASE + "/img/og-default.png", LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 8),
+                "Инструкции по площадкам"));
+
+        assertThat(a.path("@type").asText()).isEqualTo("Article");
+        assertThat(a.path("headline").asText()).isEqualTo("Авито: синхронизация календаря");
+        assertThat(a.path("description").asText()).isEqualTo("Как подключить Авито по iCal.");
+        assertThat(a.path("author").path("name").asText()).isEqualTo("OptiRent");
+        assertThat(a.path("publisher").path("@id").asText()).isEqualTo(BASE + "/#organization");
+        assertThat(a.path("datePublished").asText()).isEqualTo("2026-12-01");
+        assertThat(a.path("dateModified").asText()).isEqualTo("2026-12-08");
+        assertThat(a.path("articleSection").asText()).isEqualTo("Инструкции по площадкам");
+        assertThat(a.path("mainEntityOfPage").path("@id").asText()).isEqualTo(BASE + "/instrukcii/avito");
     }
 
     @Test
