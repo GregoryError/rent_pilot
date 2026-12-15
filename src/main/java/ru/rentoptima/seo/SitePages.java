@@ -20,7 +20,8 @@ import java.util.Optional;
  * сайта.
  * <p>
  * Инструкции и статьи {@code /instrukcii/<slug>} в этом списке не перечислены: они в базе
- * ({@link GuideRepository}), страница для них строится {@link #guidePage}.
+ * ({@link GuideRepository}), страница для них строится {@link #guidePage}. В хлебных крошках
+ * инструкция идёт под «Инструкциями», статья под «Статьями» ({@code /stati}, лента).
  * <p>
  * Заголовок — до ~60 символов, описание — 140–160: длиннее поисковик обрежет.
  */
@@ -32,6 +33,8 @@ public final class SitePages {
     private static final LocalDate WRITTEN = LocalDate.of(2026, 10, 12);
     /** Дата, когда на посадочные страницы добавили блоки «Частые вопросы». */
     private static final LocalDate FAQ_ADDED = LocalDate.of(2026, 12, 9);
+    /** Дата, когда появилась лента статей /stati. */
+    private static final LocalDate ARTICLES_ADDED = LocalDate.of(2026, 12, 15);
 
     public static final String HOME = "/";
     public static final String CALENDAR = "/kalendar-bronirovaniya";
@@ -39,6 +42,7 @@ public final class SitePages {
     public static final String WIDGET_TILDA = "/modul-bronirovaniya/tilda";
     public static final String SYNC = "/sinhronizaciya";
     public static final String GUIDES = "/instrukcii";
+    public static final String ARTICLES = "/stati";
 
     private static final List<Question> HOME_FAQ = List.of(
             new Question("Это правда бесплатно?",
@@ -159,7 +163,11 @@ public final class SitePages {
                     "Инструкции: как подключить площадки по iCal | OptiRent",
                     "Как подключить Авито, Циан, Суточно, Островок и DomClick к календарю OptiRent: где "
                             + "взять ссылку экспорта, куда вставить ссылку импорта, как часто обновляется.",
-                    "Инструкции", HOME, WRITTEN, true, List.of()));
+                    "Инструкции", HOME, WRITTEN, true, List.of()),
+            new Page(ARTICLES, "stati",
+                    "Статьи о посуточной аренде для хозяев | OptiRent",
+                    "Статьи для хозяев посуточного жилья: двойные брони, цены на праздники, проверка гостей, залоги и споры. Разбираем реальные случаи и что с ними делать.",
+                    "Статьи", HOME, ARTICLES_ADDED, true, List.of()));
 
     private SitePages() {}
 
@@ -174,7 +182,7 @@ public final class SitePages {
         if (title.length() + " | OptiRent".length() <= 60) title += " | OptiRent";
         LocalDate lastmod = g.updatedAt() == null ? WRITTEN : g.updatedAt().toLocalDate();
         return new Page(g.path(), "instrukciya", title, g.description(), name,
-                GUIDES, lastmod, g.indexable(), List.of());
+                g.isPlatform() ? GUIDES : ARTICLES, lastmod, g.indexable(), List.of());
     }
 
     public static Optional<Page> find(String path) {
