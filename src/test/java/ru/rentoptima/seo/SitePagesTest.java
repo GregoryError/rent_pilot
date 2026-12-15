@@ -84,7 +84,8 @@ class SitePagesTest {
         assertThat(SitePages.contains("/instrukcii")).isTrue();
         assertThat(SitePages.find("/instrukcii/avito")).isEmpty();
         assertThat(SitePages.indexed()).extracting(Page::path).containsExactly("/", "/kalendar-bronirovaniya",
-                "/modul-bronirovaniya", "/modul-bronirovaniya/tilda", "/sinhronizaciya", "/instrukcii");
+                "/modul-bronirovaniya", "/modul-bronirovaniya/tilda", "/sinhronizaciya", "/instrukcii", "/stati");
+        assertThat(SeoFilter.mayBeIndexed("/stati")).isTrue();
         assertThat(SeoFilter.mayBeIndexed("/sinhronizaciya")).isTrue();
         assertThat(SeoFilter.mayBeIndexed("/instrukcii/cian")).isFalse();
     }
