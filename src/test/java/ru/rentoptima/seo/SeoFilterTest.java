@@ -40,7 +40,7 @@ class SeoFilterTest {
     @DisplayName("prod: открыты главная, правовые, /b/<slug> и файлы; всё остальное закрыто")
     void productionOpensOnlyPublicPages() throws Exception {
         for (String path : new String[]{"/", "/b/loft", "/legal/privacy", "/css/core.css", "/w.js",
-                "/media/widget/a-960.webp", "/robots.txt", "/sitemap.xml", "/favicon.ico",
+                "/media/widget/a-960.webp", "/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico",
                 "/book/secret", "/widget/secret"}) {
             assertThat(get("prod", path).getHeader(SeoFilter.HEADER)).as(path).isNull();
         }
@@ -80,6 +80,11 @@ class SeoFilterTest {
                 "Disallow: /login\n", "Disallow: /register\n", "Disallow: /settings\n",
                 "Disallow: /onboarding/\n", "Disallow: /feedback-admin/\n", "Disallow: /verify-email\n");
         assertThat(robots).doesNotContain("Disallow: /\n", "Disallow: /b/\n", "Disallow: /media", "Disallow: /legal");
+        // ИИ-боты в той же группе, что и *: общие Disallow действуют и на них
+        assertThat(robots).startsWith("User-agent: *\nUser-agent: GPTBot\n")
+                .contains("User-agent: ClaudeBot\n", "User-agent: PerplexityBot\n", "User-agent: YandexAdditional\n");
+        assertThat(robots.indexOf("User-agent: YandexAdditional")).isLessThan(robots.indexOf("Disallow: /api/"));
+        assertThat(robots.split("User-agent: \\*", -1)).hasSize(2);
         assertThat(robots).contains("Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term"
                 + "&promo&checkin&checkout&guests&adults&children&pets&lang&yclid&gclid\n");
         assertThat(robots).endsWith("Sitemap: https://optirent.ru/sitemap.xml\n");
@@ -97,5 +102,20 @@ class SeoFilterTest {
         assertThat(IndexNowService.validKey("../etc/passwd")).isFalse();
         assertThat(IndexNowService.validKey("")).isFalse();
         assertThat(IndexNowService.validKey(null)).isFalse();
+    }
+
+    @Test
+    @DisplayName("llms.txt: описание сервиса и разделы со ссылками и описаниями, пустой раздел не выводится")
+    void llmsTxt() {
+        String txt = SeoController.llmsTxt("https://optirent.ru", SitePages.indexed(),
+                java.util.List.of(new SitePages.Page("/instrukcii/avito", null, "Авито", "Как подключить Авито.",
+                        "Авито", null, null, true, java.util.List.of())),
+                java.util.List.of());
+
+        assertThat(txt).startsWith("# OptiRent (ОптиРент)\n\n> ")
+                .contains("## Основные страницы\n\n- [Главная](https://optirent.ru/): ",
+                        "- [Модуль бронирования](https://optirent.ru/modul-bronirovaniya): ",
+                        "## Инструкции и статьи\n\n- [Авито](https://optirent.ru/instrukcii/avito): Как подключить Авито.\n")
+                .doesNotContain("## Правовые документы");
     }
 }

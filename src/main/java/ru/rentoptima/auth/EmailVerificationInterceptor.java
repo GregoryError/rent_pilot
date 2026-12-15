@@ -25,7 +25,7 @@ public class EmailVerificationInterceptor implements WebMvcConfigurer, HandlerIn
             "/verify", "/account/verify/", "/account/email", "/logout", "/login", "/error",
             "/api/", "/b/", "/q/", "/f/", "/book/", "/widget", "/w.js", "/ical/", "/legal/", "/feedback/",
             "/housekeeper/", "/media/", "/css/", "/js/", "/fonts/", "/img/", "/icons/", "/libs/", "/webjars/",
-            "/favicon", "/apple-touch-icon", "/site.webmanifest", "/robots.txt", "/sitemap.xml");
+            "/favicon", "/apple-touch-icon", "/site.webmanifest", "/robots.txt", "/sitemap.xml", "/llms.txt");
 
     private final EmailVerificationService verification;
 
