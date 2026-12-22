@@ -5,6 +5,7 @@ import org.springframework.core.Ordered;
 import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.resource.VersionResourceResolver;
 
 import java.time.Duration;
 
@@ -15,6 +16,13 @@ import java.time.Duration;
  * Заголовок задаётся на уровне отдачи ресурса, а не фильтром: на 404 обработчик ресурса
  * до заголовка не доходит, и битый адрес не залипает в браузере на год. Картинки из
  * {@code /media/} отдают контроллеры — у них свой кэш на год.
+ * <p>
+ * {@code /css}, {@code /js} и {@code /img} отдаются с хэшем содержимого в имени
+ * ({@code site-<md5>.css}): адреса в шаблонах через {@code @{…}} получают его сами, а превью
+ * для соцсетей берёт его у {@code ResourceUrlProvider}. Поменялся файл — поменялся адрес, и
+ * браузер, Telegram и прочие кэши берут новую версию. Адрес без хэша тоже открывается.
+ * Цепочку нужно задать здесь: свойство {@code spring.web.resources.chain} действует только на
+ * обработчики самого Spring Boot, а наши регистрации ниже их перекрывают.
  */
 @Configuration
 public class StaticResourceCacheConfig implements WebMvcConfigurer, Ordered {
@@ -29,10 +37,13 @@ public class StaticResourceCacheConfig implements WebMvcConfigurer, Ordered {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/css/**").addResourceLocations(STATIC + "css/").setCacheControl(YEAR);
-        registry.addResourceHandler("/js/**").addResourceLocations(STATIC + "js/").setCacheControl(YEAR);
+        registry.addResourceHandler("/css/**").addResourceLocations(STATIC + "css/").setCacheControl(YEAR)
+                .resourceChain(true).addResolver(contentVersions());
+        registry.addResourceHandler("/js/**").addResourceLocations(STATIC + "js/").setCacheControl(YEAR)
+                .resourceChain(true).addResolver(contentVersions());
         registry.addResourceHandler("/fonts/**").addResourceLocations(STATIC + "fonts/").setCacheControl(MONTH);
-        registry.addResourceHandler("/img/**").addResourceLocations(STATIC + "img/").setCacheControl(MONTH);
+        registry.addResourceHandler("/img/**").addResourceLocations(STATIC + "img/").setCacheControl(MONTH)
+                .resourceChain(true).addResolver(contentVersions());
         registry.addResourceHandler("/icons/**").addResourceLocations(STATIC + "icons/").setCacheControl(MONTH);
         registry.addResourceHandler("/libs/**").addResourceLocations(STATIC + "libs/").setCacheControl(MONTH);
         // Скрипты вставляют на чужие сайты: обновление не должно ждать год
@@ -40,6 +51,10 @@ public class StaticResourceCacheConfig implements WebMvcConfigurer, Ordered {
                 .addResourceLocations(STATIC).setCacheControl(FIVE_MINUTES);
         registry.addResourceHandler("/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/site.webmanifest")
                 .addResourceLocations(STATIC).setCacheControl(DAY);
+    }
+
+    private static VersionResourceResolver contentVersions() {
+        return new VersionResourceResolver().addContentVersionStrategy("/**");
     }
 
     /** Регистрируемся после автонастройки Spring Boot, чтобы наши заголовки были последними. */
