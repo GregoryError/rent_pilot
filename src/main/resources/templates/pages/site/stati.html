@@ -16,26 +16,7 @@
 
 <section class="section">
   <div class="wrap">
-    <ul class="feed" th:if="${!feed.isEmpty()}">
-      <li th:each="a, it : ${feed}">
-        <a class="feed-item" th:href="${a.path}" th:classappend="${a.cover == null} ? 'feed-item--plain'">
-          <picture class="feed-cover" th:if="${a.cover != null}">
-            <source th:if="${a.cover.webp}" type="image/webp" th:srcset="${a.cover.srcset('webp')}"
-                    sizes="(max-width: 600px) 100vw, 240px">
-            <img th:src="${a.cover.src()}" th:srcset="${a.cover.srcset('jpg')}"
-                 sizes="(max-width: 600px) 100vw, 240px"
-                 th:width="${a.cover.width}" th:height="${a.cover.height}" alt=""
-                 th:loading="${it.index > 1} ? 'lazy'" decoding="async">
-          </picture>
-          <div class="feed-body">
-            <time class="feed-date" th:if="${a.dateIso != null}" th:datetime="${a.dateIso}" th:text="${a.date}">15 декабря 2026</time>
-            <h2 class="feed-title" th:text="${a.title}">Заголовок статьи</h2>
-            <p class="feed-text" th:text="${a.description}">Описание статьи</p>
-            <span class="feed-more">Читать →</span>
-          </div>
-        </a>
-      </li>
-    </ul>
+    <th:block th:if="${!feed.isEmpty()}"><ul th:replace="~{fragments/public :: feed(${feed}, false)}"></ul></th:block>
     <p class="section-text" th:if="${feed.isEmpty()}">Статьи скоро появятся. Пока загляните в <a th:href="@{/instrukcii}">инструкции по подключению площадок</a>.</p>
   </div>
 </section>

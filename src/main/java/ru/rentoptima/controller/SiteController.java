@@ -36,10 +36,14 @@ public class SiteController {
     private final GuideEditor editor;
     private final ArticleFeed articleFeed;
 
+    /** Сколько свежих статей показываем внизу главной. */
+    private static final int HOME_FEED_SIZE = 3;
+
     /** Аноним видит главную; вошедший хозяин сразу попадает в шахматку, как и раньше. */
     @GetMapping("/")
     public String home(Principal principal, Model model, HttpServletRequest request) {
         if (principal != null) return "redirect:/calendar/grid";
+        model.addAttribute("feed", articleFeed.latest(HOME_FEED_SIZE));
         return render(SitePages.HOME, model, request);
     }
 

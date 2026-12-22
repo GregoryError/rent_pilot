@@ -314,6 +314,19 @@
   </div>
 </section>
 
+<!-- Свежие статьи: три последних из /stati -->
+<section class="section" th:if="${!feed.isEmpty()}">
+  <div class="wrap">
+    <div class="section-label">Статьи</div>
+    <h2>Разбираем случаи из жизни хозяев</h2>
+    <p class="section-text">Двойные брони, цены на праздники, споры с гостями. Коротко и по делу.</p>
+    <div class="section-text--gap">
+      <ul th:replace="~{fragments/public :: feed(${feed}, true)}"></ul>
+    </div>
+    <a class="more" th:href="@{/stati}">Все статьи →</a>
+  </div>
+</section>
+
 <!-- Вопросы и ответы: те же тексты уходят в микроразметку FAQPage (SitePages) -->
 <section class="section">
   <div class="wrap">
