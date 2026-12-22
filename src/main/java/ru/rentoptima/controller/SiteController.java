@@ -1,7 +1,9 @@
 package ru.rentoptima.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,12 +14,14 @@ import ru.rentoptima.guide.ArticleFeed;
 import ru.rentoptima.guide.GuideEditor;
 import ru.rentoptima.guide.GuidePageView;
 import ru.rentoptima.guide.GuideRepository;
+import ru.rentoptima.guide.RetiredGuides;
 import ru.rentoptima.seo.SitePageModel;
 import ru.rentoptima.seo.SitePages;
 
 import java.security.Principal;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Публичный сайт: главная, посадочные страницы и инструкции. Тексты — в шаблонах
@@ -66,12 +70,24 @@ public class SiteController {
      * показывается рабочая копия с плашкой, закрытая от поиска.
      */
     @GetMapping(SitePages.GUIDES + "/{slug:[a-z][a-z0-9-]*}")
-    public String guide(@PathVariable String slug, Model model, HttpServletRequest request) {
-        GuideRepository.Guide g = guides.bySlug(slug)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    public String guide(@PathVariable String slug, Model model, HttpServletRequest request,
+                        HttpServletResponse response) {
+        Optional<GuideRepository.Guide> found = guides.bySlug(slug);
+        boolean admin = request.isUserInRole("ADMIN");
+        // Снятые старые статьи: 301 на близкий материал. Администратор по-прежнему видит черновик.
+        if (found.map(g -> !g.published() && !admin).orElse(true)) {
+            Optional<String> moved = RetiredGuides.target(slug);
+            if (moved.isPresent()) {
+                // Относительный Location, как у остальных 301 в проекте: за nginx не превратится в http://
+                response.setStatus(HttpServletResponse.SC_MOVED_PERMANENTLY);
+                response.setHeader(HttpHeaders.LOCATION, moved.get());
+                return null;
+            }
+        }
+        GuideRepository.Guide g = found.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("related", related(g));
         if (g.published()) return guideView.render(g, null, model, request);
-        if (!request.isUserInRole("ADMIN")) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if (!admin) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         return guideView.render(editor.withDraft(g), DRAFT_NOTICE, model, request);
     }
 
