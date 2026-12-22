@@ -1070,11 +1070,15 @@ class WidgetBookingIntegrationTest {
                 .andReturn().getResponse().getContentAsString(utf8);
         assertThat(home).contains("<title>OptiRent (ОптиРент) — календарь бронирования и синхронизация</title>",
                 "<link rel=\"canonical\" href=\"http://localhost/\">",
-                "<meta property=\"og:image\" content=\"http://localhost/img/og-default.png\">",
+                "<meta property=\"og:image:width\" content=\"1200\">",
                 "\"@type\":\"Organization\"", "\"@type\":\"WebSite\"", "\"@type\":\"SoftwareApplication\"",
                 "\"@type\":\"FAQPage\"", "\"alternateName\":[\"ОптиРент\",\"Оптирент\",\"Opti Rent\"]",
                 "Яндекс Путешествия", "href=\"/register\"", "Это правда бесплатно?");
         assertThat(home.split("<h1[ >]", -1).length - 1).isEqualTo(1);
+        // превью и стили — с хэшем содержимого в адресе: поменяли файл, поменялся адрес
+        assertThat(home).containsPattern(
+                "<meta property=\"og:image\" content=\"http://localhost/img/og/home-[0-9a-f]{32}\\.jpg\">");
+        assertThat(home).containsPattern("href=\"/css/site-[0-9a-f]{32}\\.css\"");
         // правки содержания: убраны площадки, цены конкурентов, лимит объектов и обещание «исключены»
         assertThat(home).doesNotContain("Booking", "Airbnb", "Tvil", "Twil", "тыс/мес", "до 10 объектов",
                 "исключены", "небольшая команда", "fonts.googleapis");

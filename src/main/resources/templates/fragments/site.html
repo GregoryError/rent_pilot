@@ -39,11 +39,19 @@
         <meta property="article:modified_time" th:if="${modifiedAt != null}" th:content="${modifiedAt}">
         <meta property="article:section" th:if="${articleSection != null}" th:content="${articleSection}">
     </th:block>
-    <meta property="og:image" th:if="${image != null}" th:content="${image}">
+    <th:block th:if="${image != null}">
+        <meta property="og:image" th:content="${image}">
+        <meta property="og:image:secure_url" th:if="${#strings.startsWith(image, 'https://')}" th:content="${image}">
+        <meta property="og:image:type" th:if="${ogImageType != null}" th:content="${ogImageType}">
+        <meta property="og:image:width" th:if="${ogImageWidth != null}" th:content="${ogImageWidth}">
+        <meta property="og:image:height" th:if="${ogImageHeight != null}" th:content="${ogImageHeight}">
+        <meta property="og:image:alt" th:if="${ogImageAlt != null}" th:content="${ogImageAlt}">
+    </th:block>
     <meta name="twitter:card" th:content="${image != null ? 'summary_large_image' : 'summary'}">
     <meta name="twitter:title" th:content="${title}">
     <meta name="twitter:description" th:content="${description}">
     <meta name="twitter:image" th:if="${image != null}" th:content="${image}">
+    <meta name="twitter:image:alt" th:if="${image != null and ogImageAlt != null}" th:content="${ogImageAlt}">
 </th:block>
 </head>
 <body></body>

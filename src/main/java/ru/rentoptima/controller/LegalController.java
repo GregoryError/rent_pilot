@@ -18,6 +18,7 @@ import ru.rentoptima.legal.LegalDocuments.Version;
 import ru.rentoptima.legal.LegalMarkdown;
 import ru.rentoptima.repository.BookingWidgetRepository;
 import ru.rentoptima.seo.SeoFilter;
+import ru.rentoptima.seo.SitePageModel;
 import ru.rentoptima.seo.SiteSettings;
 
 import java.util.List;
@@ -48,6 +49,7 @@ public class LegalController {
     private final GuestOperators operators;
     private final BookingWidgetRepository widgetRepo;
     private final SiteSettings site;
+    private final SitePageModel pageModel;
 
     /** Прежний адрес согласия в анкете отзыва: ссылки на него остались в напечатанных QR. */
     @GetMapping("/legal/feedback-consent")
@@ -126,6 +128,7 @@ public class LegalController {
         model.addAttribute("noindex", noindex);
         model.addAttribute("related", RELATED.stream().filter(r -> !r[0].equals(doc.path())).toList());
         model.addAttribute("canonical", site.canonical(request, doc.path()));
+        pageModel.defaultImage(model, request, doc.title() + " — OptiRent");
         model.addAttribute("description", doc.title() + " сервиса OptiRent — календаря бронирования"
                 + " и синхронизации площадок для посуточной аренды. Редакция " + doc.version()
                 + " от " + doc.effectiveText());

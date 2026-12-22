@@ -80,16 +80,26 @@ public class GuidePageView {
         return view;
     }
 
-    /** Превью для соцсетей: обложка, иначе первое изображение текста, иначе общее. */
-    private String ogImage(GuideRepository.Guide g, GuideMarkdown.Rendered body) {
+    /**
+     * Превью для соцсетей: обложка, иначе первое изображение текста, иначе карточка площадки
+     * (у инструкций), иначе общее.
+     */
+    private SitePageModel.OgImage ogImage(GuideRepository.Guide g, GuideMarkdown.Rendered body) {
         if (g.coverImageId() != null) {
             var cover = images.byId(g.coverImageId());
-            if (cover.isPresent()) return cover.get().largest();
+            if (cover.isPresent()) return largest(cover.get());
         }
         if (body.firstImage() != null) {
-            return GuideImages.keyOf(body.firstImage()).flatMap(images::byKey).map(GuideImages.Image::largest)
-                    .orElse(body.firstImage());
+            return GuideImages.keyOf(body.firstImage()).flatMap(images::byKey).map(GuidePageView::largest)
+                    .orElse(new SitePageModel.OgImage(body.firstImage(), 0, 0));
         }
-        return null;
+        return g.isPlatform() ? SitePageModel.platformImage(g.slug()) : null;
+    }
+
+    /** Самый большой вариант загруженной картинки и его размер. */
+    private static SitePageModel.OgImage largest(GuideImages.Image img) {
+        int w = img.widths().get(img.widths().size() - 1);
+        int h = img.width() > 0 ? Math.round((float) img.height() * w / img.width()) : 0;
+        return new SitePageModel.OgImage(img.largest(), w, h);
     }
 }

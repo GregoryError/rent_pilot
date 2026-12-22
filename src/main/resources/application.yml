@@ -46,15 +46,16 @@ spring:
   web:
     locale: ru_RU
     locale-resolver: fixed
-    # Адреса /css и /js получают хэш содержимого (core-<hash>.css): их можно кэшировать
+    # Адреса /css, /js и /img получают хэш содержимого (core-<hash>.css): их можно кэшировать
     # надолго, а после деплоя браузер сам берёт новую версию. /w.js и /widget.js — без хэша:
-    # их адреса вставлены на сайты хозяев.
+    # их адреса вставлены на сайты хозяев. Для наших обработчиков цепочка задана в
+    # StaticResourceCacheConfig; это свойство включает фильтр, который подставляет хэш в @{…}.
     resources:
       chain:
         strategy:
           content:
             enabled: true
-            paths: /css/**,/js/**
+            paths: /css/**,/js/**,/img/**
 
 server:
   port: 8080
