@@ -16,7 +16,7 @@
 
 <section class="section">
   <div class="wrap">
-    <th:block th:if="${!feed.isEmpty()}"><ul th:replace="~{fragments/public :: feed(${feed}, false)}"></ul></th:block>
+    <th:block th:if="${!feed.isEmpty()}"><ul th:replace="~{fragments/public :: feed(${feed})}"></ul></th:block>
     <p class="section-text" th:if="${feed.isEmpty()}">Статьи скоро появятся. Пока загляните в <a th:href="@{/instrukcii}">инструкции по подключению площадок</a>.</p>
   </div>
 </section>

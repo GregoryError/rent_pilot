@@ -5,7 +5,7 @@
       head    — мета, canonical, OG, значки, микроразметка, стили
       header  — шапка: логотип → /, разделы, «Войти»
       crumbs  — хлебные крошки (если у страницы они есть)
-      feed    — лента карточек статей (/stati и блок на главной)
+      feed    — лента карточек статей (/stati)
       cta     — призыв в конце страницы
       footer  — подвал со ссылками на разделы
 
@@ -77,8 +77,8 @@
     </div>
 </nav>
 
-<!-- Лента статей. sub=true — заголовки карточек h3 (лента внутри раздела с h2, как на главной) -->
-<ul th:fragment="feed(items, sub)" class="feed">
+<!-- Лента статей (/stati) -->
+<ul th:fragment="feed(items)" class="feed">
   <li th:each="a, it : ${items}">
     <a class="feed-item" th:href="${a.path}" th:classappend="${a.cover == null} ? 'feed-item--plain'">
       <picture class="feed-cover" th:if="${a.cover != null}">
@@ -91,8 +91,7 @@
       </picture>
       <div class="feed-body">
         <time class="feed-date" th:if="${a.dateIso != null}" th:datetime="${a.dateIso}" th:text="${a.date}">15 декабря 2026</time>
-        <h2 class="feed-title" th:unless="${sub}" th:text="${a.title}">Заголовок статьи</h2>
-        <h3 class="feed-title" th:if="${sub}" th:text="${a.title}">Заголовок статьи</h3>
+        <h2 class="feed-title" th:text="${a.title}">Заголовок статьи</h2>
         <p class="feed-text" th:text="${a.description}">Описание статьи</p>
         <span class="feed-more">Читать →</span>
       </div>
