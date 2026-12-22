@@ -56,6 +56,8 @@
                        th:attrappend="aria-current=${page.path == '/modul-bronirovaniya'} ? 'page'">Модуль бронирования</a></li>
                 <li><a class="nav-link" th:href="@{/instrukcii}"
                        th:attrappend="aria-current=${page.path == '/instrukcii'} ? 'page'">Инструкции</a></li>
+                <li><a class="nav-link" th:href="@{/stati}"
+                       th:attrappend="aria-current=${page.path == '/stati'} ? 'page'">Статьи</a></li>
                 <li><a class="nav-link nav-login" th:href="@{/login}">Войти</a></li>
             </ul>
         </nav>
@@ -90,6 +92,7 @@
             <li><a th:href="@{/sinhronizaciya}">Синхронизация площадок</a></li>
             <li><a th:href="@{/modul-bronirovaniya}">Модуль бронирования</a></li>
             <li><a th:href="@{/instrukcii}">Инструкции</a></li>
+            <li><a th:href="@{/stati}">Статьи</a></li>
             <li><a th:href="@{/legal/privacy}">Политика конфиденциальности</a></li>
             <li><a th:href="@{/legal/terms}">Пользовательское соглашение</a></li>
             <li><a th:href="@{/legal/cookies}">Cookie</a></li>

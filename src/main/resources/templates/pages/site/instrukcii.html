@@ -70,6 +70,7 @@
     <ul class="cards">
       <li th:each="a : ${articles}"><a class="card-link" th:href="${a.path()}"><strong th:text="${a.title}">Статья</strong><span th:text="${a.description}">Описание</span></a></li>
     </ul>
+    <a class="more" th:href="@{/stati}">Все статьи →</a>
   </div>
 </section>
 

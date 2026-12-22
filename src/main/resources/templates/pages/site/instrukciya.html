@@ -114,7 +114,8 @@
 </section>
 
 <div class="wrap">
-  <a class="more" th:href="@{/instrukcii}">← Все инструкции</a>
+  <a class="more" th:if="${page.parent == '/stati'}" th:href="@{/stati}">← Все статьи</a>
+  <a class="more" th:unless="${page.parent == '/stati'}" th:href="@{/instrukcii}">← Все инструкции</a>
 </div>
 
 <section th:replace="~{fragments/public :: cta('Подключите площадки к OptiRent — бесплатно', 'Регистрация — минута, подключение площадки — несколько минут.')}"></section>

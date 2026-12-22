@@ -8,6 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
+import ru.rentoptima.guide.ArticleFeed;
 import ru.rentoptima.guide.GuideEditor;
 import ru.rentoptima.guide.GuidePageView;
 import ru.rentoptima.guide.GuideRepository;
@@ -33,6 +34,7 @@ public class SiteController {
     private final GuideRepository guides;
     private final GuidePageView guideView;
     private final GuideEditor editor;
+    private final ArticleFeed articleFeed;
 
     /** Аноним видит главную; вошедший хозяин сразу попадает в шахматку, как и раньше. */
     @GetMapping("/")
@@ -41,7 +43,8 @@ public class SiteController {
         return render(SitePages.HOME, model, request);
     }
 
-    @GetMapping({SitePages.CALENDAR, SitePages.WIDGET, SitePages.WIDGET_TILDA, SitePages.SYNC, SitePages.GUIDES})
+    @GetMapping({SitePages.CALENDAR, SitePages.WIDGET, SitePages.WIDGET_TILDA, SitePages.SYNC, SitePages.GUIDES,
+            SitePages.ARTICLES})
     public String landing(Model model, HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
         if (SitePages.GUIDES.equals(path) || SitePages.SYNC.equals(path)) {
@@ -51,6 +54,9 @@ public class SiteController {
             model.addAttribute("platformPages", published.stream().filter(GuideRepository.Guide::isPlatform)
                     .map(SitePages::guidePage).toList());
             model.addAttribute("articles", published.stream().filter(g -> !g.isPlatform()).toList());
+        }
+        if (SitePages.ARTICLES.equals(path)) {
+            model.addAttribute("feed", articleFeed.cards());
         }
         return render(path, model, request);
     }

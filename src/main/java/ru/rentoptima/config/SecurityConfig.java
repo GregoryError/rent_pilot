@@ -81,6 +81,7 @@ public class SecurityConfig {
                                 "/sinhronizaciya",
                                 "/instrukcii",
                                 "/instrukcii/**",
+                                "/stati",
                                 "/login",
                                 "/register",
                                 "/forgot",
