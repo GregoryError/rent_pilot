@@ -43,6 +43,11 @@ public class ArticleFeed {
         return sorted(guides.published()).stream().map(this::card).toList();
     }
 
+    /** Несколько свежих статей для блока на главной. */
+    public List<Card> latest(int limit) {
+        return sorted(guides.published()).stream().limit(limit).map(this::card).toList();
+    }
+
     /** Новые сверху; без даты публикации — в конце, по порядку из админки. */
     static List<GuideRepository.Guide> sorted(List<GuideRepository.Guide> published) {
         return published.stream()
