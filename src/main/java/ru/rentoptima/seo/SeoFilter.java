@@ -38,7 +38,7 @@ public class SeoFilter extends OncePerRequestFilter {
             "/css/", "/js/", "/fonts/", "/media/", "/libs/", "/img/", "/icons/", "/webjars/");
     private static final List<String> ASSET_FILES = List.of(
             "/w.js", "/widget.js", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png",
-            "/site.webmanifest", "/robots.txt", "/sitemap.xml");
+            "/site.webmanifest", "/robots.txt", "/sitemap.xml", "/llms.txt");
 
     private final SiteSettings site;
     /** Инструкции и статьи /instrukcii/<slug> — открыты поиску, если опубликованы и не скрыты. null — в тестах. */

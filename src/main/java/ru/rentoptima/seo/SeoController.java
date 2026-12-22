@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 
-/** robots.txt, sitemap.xml и файл ключа IndexNow. Всё собирается на лету, по окружению. */
+/** robots.txt, sitemap.xml, llms.txt и файл ключа IndexNow. Всё собирается на лету, по окружению. */
 @Controller
 @RequiredArgsConstructor
 public class SeoController {
@@ -33,6 +33,15 @@ public class SeoController {
             "/login", "/register", "/logout", "/welcome", "/error", "/forgot", "/reset", "/account/",
             "/dashboard", "/calendar", "/bookings/", "/settings", "/pricing", "/expenses",
             "/staff", "/chat", "/import", "/admin/", "/onboarding/", "/feedback-admin/", "/verify-email");
+
+    /**
+     * Поисковые и ИИ-боты, которые названы в robots.txt явно. Они стоят в одной группе с
+     * {@code *}: отдельная группа заставила бы бота забыть общие Disallow. Явное имя страхует
+     * от случайного закрытия, если общее правило когда-нибудь поменяют.
+     */
+    static final List<String> AI_BOTS = List.of(
+            "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User",
+            "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "YandexAdditional");
 
     private static final MediaType TEXT = new MediaType("text", "plain", StandardCharsets.UTF_8);
     private static final MediaType XML = new MediaType("application", "xml", StandardCharsets.UTF_8);
@@ -54,10 +63,63 @@ public class SeoController {
             return "# " + site.getEnvironment() + ": не для поиска\nUser-agent: *\nDisallow: /\n";
         }
         StringBuilder sb = new StringBuilder("User-agent: *\n");
+        AI_BOTS.forEach(b -> sb.append("User-agent: ").append(b).append('\n'));
         DISALLOW.forEach(p -> sb.append("Disallow: ").append(p).append('\n'));
         sb.append("Clean-param: ").append(String.join("&", CLEAN_PARAMS)).append('\n');
         sb.append('\n').append("Sitemap: ").append(site.getBaseUrl()).append("/sitemap.xml\n");
         return sb.toString();
+    }
+
+    /**
+     * Карта сайта для языковых моделей (llmstxt.org): что такое OptiRent и какие страницы
+     * читать. Собирается из тех же источников, что sitemap.xml, поэтому не устаревает.
+     * Вне prod — 404: staging не должен попасть ни в поиск, ни в ответы ИИ.
+     */
+    @GetMapping("/llms.txt")
+    public ResponseEntity<String> llms() {
+        if (!site.isProduction()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        List<SitePages.Page> articles = guides.published().stream()
+                .filter(ru.rentoptima.guide.GuideRepository.Guide::indexable)
+                .map(g -> new SitePages.Page(g.path(), null, g.title(), g.description(), g.title(),
+                        null, null, true, List.of()))
+                .toList();
+        List<SitePages.Page> docs = new java.util.ArrayList<>();
+        for (String slug : List.of(LegalDocuments.PRIVACY, LegalDocuments.TERMS, LegalDocuments.COOKIES)) {
+            legal.current(slug).ifPresent(d ->
+                    docs.add(new SitePages.Page(d.path(), null, d.title(), null, d.title(), null, null, true, List.of())));
+        }
+        return ResponseEntity.ok().contentType(new MediaType("text", "markdown", StandardCharsets.UTF_8))
+                .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
+                .body(llmsTxt(site.getBaseUrl(), SitePages.indexed(), articles, docs));
+    }
+
+    static String llmsTxt(String baseUrl, List<SitePages.Page> pages, List<SitePages.Page> articles,
+                          List<SitePages.Page> docs) {
+        StringBuilder sb = new StringBuilder("# OptiRent (ОптиРент)\n\n")
+                .append("> Бесплатный сервис для посуточной аренды: синхронизация календарей Авито, Циан, ")
+                .append("Суточно, Островка, DomClick и Яндекс Путешествий по iCal, шахматка занятости и ")
+                .append("модуль прямого бронирования без комиссии.\n\n")
+                .append("Для частных хозяев и небольших хостов. Платных тарифов, рекламы и комиссии с броней нет. ")
+                .append("OptiRent синхронизирует только занятость дат; цены на площадках не меняет, ")
+                .append("рекомендации по ценам только подсказывают. Модуль бронирования работает по ссылке ")
+                .append("и встраивается в сайт, в том числе на Tilda и Wix; онлайн-оплаты в нём пока нет. ")
+                .append("Имена гостей хранятся сокращённо, до инициала.\n");
+        section(sb, "Основные страницы", baseUrl, pages);
+        section(sb, "Инструкции и статьи", baseUrl, articles);
+        section(sb, "Правовые документы", baseUrl, docs);
+        return sb.toString();
+    }
+
+    private static void section(StringBuilder sb, String title, String baseUrl, List<SitePages.Page> pages) {
+        if (pages.isEmpty()) return;
+        sb.append("\n## ").append(title).append("\n\n");
+        for (SitePages.Page p : pages) {
+            sb.append("- [").append(p.name()).append("](").append(baseUrl).append(p.path()).append(')');
+            if (p.description() != null && !p.description().isBlank()) {
+                sb.append(": ").append(p.description().strip());
+            }
+            sb.append('\n');
+        }
     }
 
     @GetMapping("/sitemap.xml")
